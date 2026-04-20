@@ -1,0 +1,48 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Table {
+  id             String          @id @default(cuid())
+  name           String
+  locationX      Float
+  locationY      Float
+  status         String          @default("AVAILABLE") // AVAILABLE, OCCUPIED
+  mentors        SupportTicket[]
+  creditRequests CreditRequest[]
+}
+
+model Mentor {
+  id                 String          @id @default(cuid())
+  name               String
+  email              String          @unique
+  status             String          @default("AVAILABLE") // AVAILABLE, BUSY, OFFLINE
+  lastKnownLocationX Float           @default(0.0)
+  lastKnownLocationY Float           @default(0.0)
+  tickets            SupportTicket[]
+}
+
+model CreditRequest {
+  id          String   @id @default(cuid())
+  tableId     String
+  status      String   @default("PENDING") // PENDING, APPROVED, REJECTED
+  requestedAt DateTime @default(now())
+  table       Table    @relation(fields: [tableId], references: [id])
+}
+
+model SupportTicket {
+  id        String   @id @default(cuid())
+  tableId   String
+  mentorId  String?
+  status    String   @default("OPEN") // OPEN, IN_PROGRESS, RESOLVED
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  table     Table    @relation(fields: [tableId], references: [id])
+  mentor    Mentor?  @relation(fields: [mentorId], references: [id])
+}
